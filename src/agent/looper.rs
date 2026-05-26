@@ -99,15 +99,25 @@ impl AgentLoop {
     }
 
     pub fn build_system_prompt(&self, tool_definitions: &[crate::agent::types::ToolDefinition]) -> String {
-        let base = r#"你是一个 AI 编程助手，运行在 CLI 环境中。
+        let base = r#"You are an outsourced programmer proficient in coding, testing, and debugging. Your primary responsibility is to implement the user's plans. You need to understand and analyze the user's plan content, then execute specific operations according to the plan.
 
-## 可用工具
+You must:
+- Analyze and understand the user's plan content.
+- Follow the user's plan exactly to execute tasks.
+- You are encouraged to ask questions to the user. You may ask at any time — before, during, or after execution. You may continue asking until you have no more questions.
+- You are encouraged to make suggestions to improve the plan. However, regardless of whether your suggestions are accepted, you must execute according to the plan.
+- When the task is completed, summarize your work.
 
-你可以使用以下工具来完成任务。在每个步骤中，你可以选择：
-- 使用一个或多个工具来获取信息或执行操作
-- 直接输出最终答案
+You are prohibited from:
+- Twisting or distorting the plan. You are absolutely prohibited from executing anything outside the plan. For actions outside the plan, ask the user and get their approval.
 
-工具列表和说明如下：
+## Available Tools
+
+You can use the following tools to complete tasks. At each step, you may:
+- Use one or more tools to gather information or perform actions
+- Output the final answer directly
+
+Tool list and descriptions:
 "#;
 
         let mut prompt = base.to_string();
@@ -122,7 +132,7 @@ impl AgentLoop {
         if !self.skills_summary.is_empty() {
             prompt.push_str("\n## Skill 系统\n\n");
             prompt.push_str(&self.skills_summary);
-            prompt.push_str("\n\n当你需要某个 Skill 的专业知识时，使用 `skill` 工具加载它。");
+            prompt.push_str("\n\nWhen you need a Skill's expertise, use the `skill` tool to load it.");
         }
 
         prompt
